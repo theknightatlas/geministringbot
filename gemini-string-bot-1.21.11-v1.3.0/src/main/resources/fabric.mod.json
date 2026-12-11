@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "id": "geministringbot",
+  "version": "${version}",
+  "name": "Gemini String Bot",
+  "description": "Automates string-to-emerald villager trading with smooth pathing, string drop on full inventory, chat restock timers, emerald block crafting, auto-eat, movement auto-stop, and /stringbot reset.",
+  "environment": "client",
+  "entrypoints": {
+    "client": [
+      "com.geministringbot.GeminiStringBotClient"
+    ]
+  },
+  "depends": {
+    "fabricloader": ">=0.18.1",
+    "minecraft": "1.21.11",
+    "java": ">=21",
+    "fabric-api": "*"
+  }
+}
