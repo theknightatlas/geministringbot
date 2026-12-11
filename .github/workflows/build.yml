@@ -1,0 +1,51 @@
+name: Build Fabric Mod
+
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          java-version: '21'
+          distribution: 'temurin'
+
+      - name: Set up Gradle 9.2.1
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '9.2.1'
+
+      - name: Find project and build mod JAR
+        run: |
+          SETTINGS_PATH=$(find . -maxdepth 4 -name 'settings.gradle' | head -n 1)
+          if [ -z "$SETTINGS_PATH" ]; then
+            ZIP_FILE=$(find . -maxdepth 2 -name '*.zip' | head -n 1)
+            if [ -n "$ZIP_FILE" ]; then
+              unzip -o "$ZIP_FILE" -d extracted_mod
+              SETTINGS_PATH=$(find . -maxdepth 4 -name 'settings.gradle' | head -n 1)
+            fi
+          fi
+          if [ -z "$SETTINGS_PATH" ]; then
+            echo "ERROR: No settings.gradle or .zip file found in this repository."
+            exit 1
+          fi
+          PROJECT_DIR=$(dirname "$SETTINGS_PATH")
+          echo "Building in: $PROJECT_DIR"
+          cd "$PROJECT_DIR"
+          gradle build
+          mkdir -p "$GITHUB_WORKSPACE/out"
+          cp build/libs/*.jar "$GITHUB_WORKSPACE/out/"
+          rm -f "$GITHUB_WORKSPACE/out/"*-sources.jar
+
+      - name: Upload compiled JAR
+        uses: actions/upload-artifact@v4
+        with:
+          name: gemini-string-bot-1.21.11
+          path: out/*.jar
